@@ -1,0 +1,133 @@
+# TravelSafe - Tourist Emergency Assistance App
+# Run: python travelsafe.py
+
+import time
+import random
+import json
+import os
+
+class TravelSafe:
+    def __init__(self):
+        self.user = {
+            "name": "Vishwajeet Kumar",
+            "blood_group": "O+",
+            "allergies": "None",
+            "medicines": "None",
+            "insurance": "Travel Insurance - ABC123",
+            "phone": "+91 9876543210"
+        }
+        self.contacts = [
+            {"name": "Mom", "phone": "+91 9876500001"},
+            {"name": "Brother", "phone": "+91 9876500002"},
+        ]
+        self.emergency_numbers = {
+            "India": "112",
+            "USA": "911",
+            "UK": "999",
+            "UAE": "999"
+        }
+        self.nearby_services = [
+            {"name": "City Hospital", "type": "Hospital", "distance": "0.8 km", "phone": "108"},
+            {"name": "City Police Station", "type": "Police", "distance": "1.2 km", "phone": "100"},
+            {"name": "Apollo Pharmacy", "type": "Pharmacy", "distance": "0.5 km", "phone": "1800-xxx"},
+            {"name": "Tourist Help Center", "type": "Embassy", "distance": "2.5 km", "phone": "112"},
+        ]
+
+    def get_location(self):
+        # Simulated GPS location
+        lat = round(random.uniform(26.0, 28.5), 6)
+        lon = round(random.uniform(79.0, 80.5), 6)
+        return lat, lon
+
+    def show_profile(self):
+        print("\n--- MY MEDICAL PROFILE ---")
+        for k, v in self.user.items():
+            print(f"{k.capitalize()} : {v}")
+
+    def show_contacts(self):
+        print("\n--- EMERGENCY CONTACTS ---")
+        for c in self.contacts:
+            print(f"{c['name']} : {c['phone']}")
+
+    def sos_alert(self, silent=False):
+        lat, lon = self.get_location()
+        print("\n" + "="*50)
+        if silent:
+            print("SILENT SOS ACTIVATED - Discreet Alert Sent!")
+        else:
+            print("SOS ALERT ACTIVATED!")
+        print("="*50)
+        print(f"Name: {self.user['name']}")
+        print(f"Blood Group: {self.user['blood_group']}")
+        print(f"Location: https://maps.google.com/?q={lat},{lon}")
+        print(f"Latitude: {lat} | Longitude: {lon}")
+        print("Sending alert to...")
+        for c in self.contacts:
+            print(f" -> SMS Sent to {c['name']} ({c['phone']})")
+            time.sleep(0.5)
+        print(" -> Alert sent to Nearest Hospital & Police")
+        print(" -> Live location sharing started for 2 hours")
+        print("Help is on the way. Stay calm.")
+        self.save_sos_log(lat, lon, silent)
+
+    def save_sos_log(self, lat, lon, silent):
+        log = {"name": self.user['name'], "lat": lat, "lon": lon, "silent": silent, "time": time.ctime()}
+        with open("sos_log.json", "a") as f:
+            f.write(json.dumps(log) + "\n")
+        print("SOS log saved in sos_log.json")
+
+    def show_nearby(self):
+        print("\n--- NEARBY EMERGENCY SERVICES ---")
+        for s in self.nearby_services:
+            print(f"{s['type']} - {s['name']} | {s['distance']} | Call: {s['phone']}")
+
+    def show_emergency_numbers(self):
+        print("\n--- EMERGENCY NUMBERS BY COUNTRY ---")
+        for country, num in self.emergency_numbers.items():
+            print(f"{country} : {num}")
+
+    def report_incident(self):
+        print("\n--- REPORT INCIDENT ---")
+        typ = input("Type (Theft / Scam / Accident / Unsafe Area): ")
+        place = input("Place: ")
+        print(f"Report Saved: {typ} at {place}. Other tourists will be warned. Thanks!")
+
+    def menu(self):
+        while True:
+            print("\n" + "="*50)
+            print("  TravelSafe - Tourist Emergency Assistance")
+            print("  One-tap emergency help for tourists")
+            print("="*50)
+            print("1. SOS Alert - One Tap Help")
+            print("2. Silent SOS - Discreet Help")
+            print("3. Nearby Hospitals / Police / Pharmacy")
+            print("4. My Medical Profile")
+            print("5. Emergency Contacts")
+            print("6. Emergency Numbers")
+            print("7. Report Incident")
+            print("8. Exit")
+            choice = input("\nChoose option (1-8): ")
+
+            if choice == "1":
+                self.sos_alert(silent=False)
+            elif choice == "2":
+                self.sos_alert(silent=True)
+            elif choice == "3":
+                self.show_nearby()
+            elif choice == "4":
+                self.show_profile()
+            elif choice == "5":
+                self.show_contacts()
+            elif choice == "6":
+                self.show_emergency_numbers()
+            elif choice == "7":
+                self.report_incident()
+            elif choice == "8":
+                print("Stay Safe. TravelSafe Closed.")
+                break
+            else:
+                print("Invalid choice. Try again.")
+
+if __name__ == "__main__":
+    app = TravelSafe()
+    app.menu()
